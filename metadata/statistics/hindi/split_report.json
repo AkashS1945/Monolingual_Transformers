@@ -1,0 +1,62 @@
+{
+  "hi_wikibooks": {
+    "doc_type": "manual",
+    "docs_total": 2729,
+    "docs_train": 2675,
+    "docs_val": 27,
+    "docs_test": 27,
+    "words_train": 3130804,
+    "words_val": 29199,
+    "words_test": 6735
+  },
+  "hi_wikipedia": {
+    "doc_type": "manual",
+    "docs_total": 167929,
+    "docs_train": 164571,
+    "docs_val": 1679,
+    "docs_test": 1679,
+    "words_train": 51995378,
+    "words_val": 516329,
+    "words_test": 550073
+  },
+  "hi_wikiquote": {
+    "doc_type": "manual",
+    "docs_total": 1531,
+    "docs_train": 1501,
+    "docs_val": 15,
+    "docs_test": 15,
+    "words_train": 1208769,
+    "words_val": 6110,
+    "words_test": 28307
+  },
+  "hi_wikisource": {
+    "doc_type": "manual",
+    "docs_total": 164270,
+    "docs_train": 160984,
+    "docs_val": 1643,
+    "docs_test": 1643,
+    "words_train": 51616703,
+    "words_val": 529251,
+    "words_test": 528271
+  },
+  "hi_wiktionary": {
+    "doc_type": "manual",
+    "docs_total": 154074,
+    "docs_train": 150992,
+    "docs_val": 1541,
+    "docs_test": 1541,
+    "words_train": 5918355,
+    "words_val": 62055,
+    "words_test": 64441
+  },
+  "indicmonodoc": {
+    "doc_type": "public",
+    "docs_total": 22515162,
+    "docs_train": 22064858,
+    "docs_val": 225152,
+    "docs_test": 225152,
+    "words_train": 528369906,
+    "words_val": 5415756,
+    "words_test": 5390080
+  }
+}

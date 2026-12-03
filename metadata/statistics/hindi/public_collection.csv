@@ -1,0 +1,2 @@
+source_id,source_name,manual_or_public,source_url,license,collection_method,collection_date,documents,characters,whitespace_words,bytes,status
+hi_indicmonodoc,IndicMonoDoc Hindi,public,https://huggingface.co/datasets/cfilt/IITB-IndicMonoDoc,Unknown/Research,hf_stream,2026-08-16,31525490,7486578930,600000013,14278834786,completed

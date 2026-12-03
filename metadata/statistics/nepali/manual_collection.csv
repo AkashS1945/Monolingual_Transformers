@@ -1,0 +1,16 @@
+source_id,source_name,source_url,collection_method,documents,characters,whitespace_words,bytes,status
+nepali_wikipedia,Nepali Wikipedia,https://dumps.wikimedia.org/newiki/,xml_dump_parse,42447,53420057,7676248,137480146,completed
+nepali_wiktionary,Nepali Wiktionary,https://dumps.wikimedia.org/newiktionary/,xml_dump_parse,15744,8944077,1449531,22244920,completed
+nepali_wikibooks,Nepali Wikibooks,https://dumps.wikimedia.org/newikibooks/,xml_dump_parse,242,3168088,499905,8285707,completed
+16news,16 Nepali News Corpus,https://github.com/oya163/16NepaliNews,git_clone_extract,14268,28682360,4456308,76667619,completed
+ekantipur_business,eKantipur Business,https://ekantipur.com/business,bs4_scrape,7032,8394393,1199199,20985982,completed
+ekantipur_sports,eKantipur Sports,https://ekantipur.com/sports,bs4_scrape,7321,7873810,1124830,19684525,completed
+ekantipur_politics,eKantipur Politics,https://ekantipur.com/news,bs4_scrape,4899,5434527,776361,13586317,completed
+ekantipur_world,eKantipur World,https://ekantipur.com/world,bs4_scrape,2863,3189914,455702,7974785,completed
+ekantipur_entertainment,eKantipur Entertainment,https://ekantipur.com/entertainment,bs4_scrape,1339,1457771,208253,3644427,completed
+ekantipur_interview,eKantipur Interview,https://ekantipur.com/opinion,bs4_scrape,407,552923,78989,1382307,completed
+ekantipur_feature,eKantipur Feature/Tech,https://ekantipur.com,bs4_scrape,658,956571,136653,2391427,completed
+incremental_crawl,Incremental Web Crawl,setopati/ratopati/onlinekhabar/annapurna,async_trafilatura,144369,417890347,59698621,1044725867,completed
+ia_books,Internet Archive Nepali Books,N/A,skipped,0,0,0,0,skipped
+bhagwat_mahapuran,Bhagwat Mahapuran,N/A,skipped,0,0,0,0,skipped
+skanda_purana,Skanda Purana,N/A,skipped,0,0,0,0,skipped

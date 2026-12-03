@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in, top=1in, bottom=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{float}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds, calc}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\captionsetup{font=small, skip=4pt}
+
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+
+\title{\textbf{Building and Fine Tuning Small Language Models}\\
+\textbf{for Hindi and Nepali}\\[6pt]
+\large CL3 410 Individual Project}
+
+\author{Akash Sigullapalli}
+\date{}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\section{Data Collection and Cleaning}
+
+\subsection{Data Sources}
+
+The sources are categorised into \textbf{public} (large scale, pre existing datasets downloaded from HuggingFace) and \textbf{manual} (custom datasets scraped/extracted from the web, i.e. Wikimedia dumps, news portals, etc.).
+
+\textbf{Hindi (Model H):} Data was colleted from six sources, mainly Wikimedia (manual) and IndicMonoDoc (public). Before cleaning, the raw data was around \textbf{719.5M words} (16.91\% manual, 83.09\% public). After cleaning, the size reduced to around \textbf{655M words}, and the manual slightly increased to \textbf{17.73\%}.
+
+\textbf{Nepali (Model L):} Data was collected from sixteen sources some are Wikimedia (manual), Ekantipur news network, web crawls and IndicCorp v2 (public). Before cleaning, the raw data was around \textbf{702.9M words} (11.09\% manual, 88.91\% public). After cleaning, the corpus reduced to about \textbf{688M words}, and manual fraction dropped to \textbf{10.34\%}.
+
+\subsection{Cleaning Pipeline}
+
+To get high quality training data, a 5 stage cleaning pipeline was applied to both languages. I improved the pipeline as I was running out of RAM. Some optimisations were basic filters (length, script ratio, repetition) were done in a single pass. Documents were dropped if failing any condition, reducing memory. MinHash LSH was fastend by replacing cryptographic hashing(SHA256) with a normal hash function as security was not the primary concern. Then 98/1/1 train, validation, and test splits was generated making sure that all sources have equal contribution.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.4cm and 0.5cm,
+    stage/.style={rectangle, draw=blue!70, fill=blue!5, thick, rounded corners, text width=12cm, align=center, minimum height=0.6cm},
+    arrow/.style={thick,->,>=stealth}
+]
+\node (s1) [stage] {\textbf{Stage A - Fused Preprocessing}\\Normalisation (NFC, HTML stripping) $\rightarrow$ Content Filters (Length, Script Ratio, Repetition) $\rightarrow$ PII Redaction $\rightarrow$ FastText Lang ID};
+\node (s2) [stage, below=of s1] {\textbf{Stage B - Within-Source Exact Dedup}: SHA-256 deduplication per chunk};
+\node (s3) [stage, below=of s2] {\textbf{Stage C - Cross-Source Exact Dedup}: Global SHA-256 deduplication};
+\node (s4) [stage, below=of s3] {\textbf{Stage D - Near-Dedup Within-Shard}: MinHash (64 perms, 5 grams, Jaccard $\geq 0.80$)};
+\node (s5) [stage, below=of s4] {\textbf{Stage E - Near-Dedup Cross-Shard}: Global MinHash LSH deduplication};
+
+\draw [arrow] (s1) -- (s2);
+\draw [arrow] (s2) -- (s3);
+\draw [arrow] (s3) -- (s4);
+\draw [arrow] (s4) -- (s5);
+\end{tikzpicture}
+\caption{The 5 stage data cleaning pipeline.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{How did data scale and quality differ?}
+\label{q1}
+
+After applying the cleaning pipeline, some differences were observed in the composition of the data, as detailed in Table \ref{tab:source_weight}.
+
+\begin{table}[H]
+\centering
+\caption{Source Weightage (Raw vs Post Cleaning Document Count)}
+\label{tab:source_weight}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrr | lrr}
+\toprule
+\multicolumn{3}{c}{\textbf{Hindi Corpus}} & \multicolumn{3}{c}{\textbf{Nepali Corpus}} \\
+Source & Raw Wt (Docs) & Clean Wt (Docs) & Source & Raw Wt (Docs) & Clean Wt (Docs) \\
+\midrule
+IndicMonoDoc & 98.09\% (31.5M) & 97.87\% (22.5M) & IndicCorp v2 & 96.09\% (14.8M) & 96.13\% (14.3M) \\
+Wikipedia & 0.76\% (245K) & 0.73\% (167K) & FineWeb2 & 2.34\% (360K) & 2.42\% (360K) \\
+Wikisource & 0.52\% (166K) & 0.71\% (164K) & Crawler Data & 0.94\% (144K) & 0.84\% (126K) \\
+Wiktionary & 0.61\% (197K) & 0.67\% (154K) & Wikipedia & 0.28\% (42K) & 0.24\% (35K) \\
+Wikibooks & 0.01\% (2.9K) & 0.01\% (2.7K) & Ekantipur (News) & 0.16\% (24K) & 0.16\% (24K) \\
+Wikiquote & 0.01\% (1.8K) & 0.01\% (1.5K) & Other Sources & 0.20\% (30K) & 0.21\% (29K) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The Hindi dataset was built from fewer sources, but the text quality is much better. IndicMonoDoc and Wikimedia are very clean sources as we know, so the data is clean and the grammar is quite consistent. But the Nepali dataset was from many different sources. Includes everything from books that were scanned using OCR, news websites, and raw web crawls meaning Nepali data contains more spelling mistakes and irregular spacing.
+
+\subsection{Tokenization and Subsampling}
+
+Both datasets were larger then required (around 700M words each). Big models like GPT3 and RoBERTa showed that training the tokenizer on the full dataset gives better tokeniser. So, the 10K vocabulary \textbf{BPE} tokenizers was trained on full, unsubsampled data to learn the best subword vocabulary. A \textbf{Metaspace} pre tokenizer was used because Metaspace treats spaces as visible characters attached to words. This prevented words from getting corrupted when decoded.
+
+The tokenizers gave a fertility rate of 1.930 tokens per word for Hindi and 1.493 for Nepali. The Unknown (UNK) rates were 1.52\% for Hindi and 1.08\% for Nepali.
+
+For model pretraining, exact 500M tokens was sub-sampled using the calculated fertility, converting the 500M token limit into exact word count targets instead. A split of \textbf{80\% public data and 20\% manual data} was strictly maintained. Making sure the 25M parameter models were trained on exactly 500M tokens as per the Chinchilla scaling laws.
+
+\section{Pretraining}
+
+\subsection{Architecture}
+
+Both Model H and Model L share the same decoder architecture. \textbf{PreLayerNorm} was used instead of PostLayerNorm so that we have uninterrupted gradient flow. \textbf{Learned Absolute Positional Embeddings} was implemented enforcing a maximum sequence length of 512 tokens, which is sufficient for the ~200 token requirement for logical reasoning tasks.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.85, transform shape,
+    node distance=0.6cm and 1cm,
+    box/.style={rectangle, draw=black, thick, text width=3.5cm, align=center, minimum height=0.8cm, rounded corners=2pt, font=\small},
+    attn/.style={box, fill=orange!30},
+    ffn/.style={box, fill=cyan!30},
+    norm/.style={box, fill=yellow!30},
+    linear/.style={box, fill=blue!20},
+    softmax/.style={box, fill=green!30},
+    emb/.style={box, fill=red!20},
+    add/.style={circle, draw, thick, inner sep=1pt, fill=white},
+    arrow/.style={thick,-stealth}
+]
+% Start from bottom
+\node (input) {Input Tokens ($T \leq 512$)};
+\node (emb) [emb, above=0.6cm of input] {Token Embedding\\($d=384$)};
+\node (pos) [circle, draw=black, thick, right=0.8cm of emb, align=center, inner sep=2pt] {$\sim$};
+\node (pos_lbl) [below=0.1cm of pos, align=center, font=\footnotesize] {Positional\\Embedding};
+
+\node (add_emb) [add, above=0.6cm of emb] {$\oplus$};
+
+% N x block (Decoder Block)
+\node (norm1) [norm, above=1.0cm of add_emb] {LayerNorm};
+\node (attn) [attn, above=0.5cm of norm1] {Masked Multi-Head\\Attention ($h=6$)};
+\node (add1) [add, above=0.5cm of attn] {$\oplus$};
+
+\node (norm2) [norm, above=1.0cm of add1] {LayerNorm};
+\node (ffn) [ffn, above=0.5cm of norm2] {Feed Forward\\($4d = 1536$)};
+\node (add2) [add, above=0.5cm of ffn] {$\oplus$};
+
+% Group into a box
+\begin{scope}[on background layer]
+    \node (block) [rectangle, draw, thick, fill=gray!10, rounded corners=10pt, 
+                   fit=(norm1) (attn) (add1) (norm2) (ffn) (add2),
+                   inner xsep=1.8cm, inner ysep=0.2cm] {};
+\end{scope}
+\node[right=0.1cm of block] {$12 \times$};
+
+% Top layers
+\node (linear) [linear, above=0.8cm of block] {LM Head Projection\\($V=10000$)};
+\node (softmax) [softmax, above=0.5cm of linear] {Softmax};
+\node (output) [above=0.6cm of softmax] {Next Token Probabilities};
+
+% Connections
+\draw [arrow] (input) -- (emb);
+\draw [arrow] (emb) -- (add_emb);
+\draw [arrow] (pos) -- (add_emb);
+\draw [arrow] (add_emb) -- (norm1);
+
+% Residual connection 1
+\coordinate (res1_start) at ([yshift=-0.6cm]norm1.south);
+\draw [thick] (res1_start) -- ++(-3cm,0) |- (add1.west);
+\draw [arrow] (add1.west) ++(-0.2,0) -- (add1.west);
+
+\draw [arrow] (norm1) -- (attn);
+\draw [arrow] (attn) -- (add1);
+
+% From add1 to norm2
+\draw [arrow] (add1) -- (norm2);
+
+% Residual connection 2
+\coordinate (res2_start) at ([yshift=-0.6cm]norm2.south);
+\draw [thick] (res2_start) -- ++(-3cm,0) |- (add2.west);
+\draw [arrow] (add2.west) ++(-0.2,0) -- (add2.west);
+
+\draw [arrow] (norm2) -- (ffn);
+\draw [arrow] (ffn) -- (add2);
+
+% Out of block
+\draw [arrow] (add2) -- (linear);
+\draw [arrow] (linear) -- (softmax);
+\draw [arrow] (softmax) -- (output);
+
+\end{tikzpicture}
+\caption{Transformer Decoder Architecture.}
+\label{fig:transformer}
+\end{figure}
+
+\subsection{Training Setup}
+
+Both models were trained on 500M tokens. Hyperparameter finetuning was done for finding the best paramters which resulted in learning rate $0.0003$, $10\%$ warmup, cosine decay, gradient clip $1.0$, dropout $0.05$, weight decay $0.1$, and effective batch size of $128$ sequences.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{Phase-2/Training/Hindi/Hindi_Final/Outputs/Training_Logs/loss_curve.png}
+\caption{Pretraining Loss Curve (Hindi Model).}
+\label{fig:pretrain_loss}
+\end{figure}
+
+Figure \ref{fig:pretrain_loss} displays the training and validation loss curves of 500M token pretraining. The loss comes down smoothly and continuously with no sudden spikes or divergence showing the 12 layer architecture with Pre LayerNorm and cosine learning rate achieved highly stable convergence.
+
+\subsection{How do language modelling results compare?}
+\label{q2}
+
+\begin{table}[H]
+\centering
+\caption{Pretraining evaluation.}
+\label{tab:phase2}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Model H} & \textbf{Model L} & \textbf{Better} \\
+\midrule
+Val Cross Entropy & 4.3332 & 4.3632 & H \\
+Perplexity (PPL) & 76.19 & 78.51 & H \\
+Bits per byte (BPB) & 0.6695 & 0.5449 & L \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hindi has slightly lower perplexity (76.19 vs 78.51), but the gap is very small as both models trained on 500M tokens. Interestingly, Nepali achieved \textbf{lower BPB (0.5449 vs 0.6695)}, each byte of Nepali text required fewer bits to encode. 
+
+\subsection{Autoregressive Generation and Temperature}
+
+Open ended generation quality was evaluated across different temperatures. A trade off was found: deterministic greedy decoding (Temperature 0.0) led to mode collapse with a 76.3\% repetition rate. But, a temperature of 1.0 gave the best balance, increasing diversity (Distinct 2 of 0.678) while maintaining coherence and reducing the repetition rate to 9.7\%.
+
+\subsection{Tokenizer and Corpus Factors}
+\label{q3}
+
+Initailly the Nepali dataset was not much hig quality as it came from web crawls and OCR books, but Hindi had high quality Wikipedia data. However due to cleaning in Phase 1 it fixed all data quality issues. 
+
+From the results both models performed almost the same. The lower quality of the Nepali data had no big impact in the end. This was also helped by the tokenizer. The tokenizer handled Nepali very well by giving a token fertility rate of just 1.493 tokens per word compared to Hindi's 1.930 meaning Nepali words were not broken into many small tokens, this led to very similar performance for both languages.
+
+\textbf{Attention Head Behaviour:} Analysis of attention patterns in both pretrained models showed similar structures. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{Phase-2/Training/Hindi/Hindi_Final/Outputs/Attention_Heatmaps/attention_heatmaps_1.png}
+\caption{Attention Heatmaps for early, middle and final layers.}
+\label{fig:base_attention}
+\end{figure}
+
+As seen in Figure \ref{fig:base_attention}, before any fine tuning the models show a good distribution of attention. Many heads forming diagonal pattern, meaning that they attend to the immediate previous tokens for local grammar. Other heads distribute their attention more broadly across the sequence to capture wider context.
+
+\section{Reasoning Fine Tuning}
+
+\subsection{Synthetic Data Generation}
+
+For each language, 10,000 examples (8,000 for training, 1,000 for validation, 1,000 for testing) were generated to teach the model how to solve logical comparisions. These include equality, direct comparisons, two hop comparisons, and three hop comparisons. The dataset was built with strict rules to make sure it was high quality:
+
+\begin{enumerate}[noitemsep,topsep=0pt,leftmargin=*]
+  \item \textbf{Logic:} Used sorting to find the correct answer to guarantee that all 20,000 combined examples have zero logical mistakes.
+  \item \textbf{Variety:} To stop the model from memorising templates, I used a rotation system with different sentence styles.
+  \item \textbf{Chain of Thought:} The examples include step by step reasoning. This makes the model to show its reasoning and learn the actual logic algorithm instead of just learning the templates.
+  \item \textbf{Duplicates:} Ensured that every single example was unique using a global set.
+  \item \textbf{Grammar:} Manual check was also done to fix any grammar mistakes.
+\end{enumerate}
+
+Mainly, test set uses a completely separate list of names which the model never saw during training. This proves that if the model gets the right answer on the test set, it learned the logic and did not just memorise the names.
+
+\subsection{Fine Tuning Setup}
+
+\textbf{Answer Only Masked Loss} was used. The full sequence was passed to the model, but the cross entropy loss was computed \textit{only on the answer tokens}. The prompt tokens were masked to zero loss. Learning rate was set to $5\times10^{-5}$ to prevent \textbf{catastrophic forgetting}.
+
+\subsection{Reasoning Results}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{Phase-3/results/hindi/ft_loss_curve.png}
+\caption{Fine Tuning Loss Curve showing early drop and plateauing.}
+\label{fig:ft_loss}
+\end{figure}
+
+As shown in Figure \ref{fig:ft_loss}, the validation loss for fine tuning drops at first and very quickly gets stuck, barely improving over hundreds of steps. Shows how a small 25M parameter model is not big enough to learn logic rules. Instead of learning how to actually solve it quickly memorizes the exact names it saw during training.
+
+\begin{table}[H]
+\centering
+\caption{Exact match accuracy on 100 test examples.}
+\label{tab:ft}
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Category} & \textbf{Model H} & \textbf{Model L} \\
+\midrule
+Pretrained (before FT) & 0.0\% & 0.0\% \\
+Equality (1 way) & \textbf{100.0\%} & \textbf{100.0\%} \\
+Direct (1 hop) & 7.1\% & 3.6\% \\
+Two hop & 3.0\% & 6.1\% \\
+Three hop & 0.0\% & 5.0\% \\
+\midrule
+\textbf{Overall (Exact Match)} & \textbf{22.0\%} & \textbf{23.0\%} \\
+\midrule
+\textit{(Total run)} & \textit{17.5\%} & \textit{20.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both models scored exactly 0\% before fine tuning. After fine tuning, both learned the Chain of Thought structure, as we can see the 100\% equality accuracy. But performance on multi hop reasoning is low.
+
+Surprisingly, Nepali (20.0\%) slightly outperformed Hindi (17.5\%) on the test run. 
+
+\subsection{Error Analysis}
+
+Among the 100 test samples 78 failures in the Hindi test set was:
+
+\textbf{Error: Name Hallucination (OOD Failure).} When evaluating on test data the model properly executes the correct Chain of Thought algorithm, but substitutes the unseen test entities with names it memorised from the training set. This proves the model learns the logic through variable memorisation rather than reasoning.
+
+\subsection{Attention Analysis}
+
+To understand why the model failed, attention heatmaps for fine tuned models were drawn.
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{Phase-3/results/hindi/attention_plots/example_4/layer_1.png}
+        \caption{Layer 1: Diagonal}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{Phase-3/results/hindi/attention_plots/example_4/layer_7.png}
+        \caption{Layer 7: Spreading}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{Phase-3/results/hindi/attention_plots/example_4/layer_12.png}
+        \caption{Layer 12: Collapse}
+    \end{subfigure}
+\end{figure}
+
+As shown above:
+\textbf{Layer 1:} The attention remains good and nearly identical to the pretraining model, with clean near diagonal pattern.
+\textbf{Layer 7:} The middle layers, attention starts to spread across multiple tokens.
+\textbf{Layer 12:} The final layer, attention completely collapses. A single token (the very first in the prompt) dominates all attention, regardless of what the correct logical answer should be. The model is not actually reading the chain of logic simply jumping to the first token and using that to produce an output.
+
+\subsection{What Evidence Explains the Differences?}
+
+Three pieces of evidence explain why reasoning performance is low and similar across both models:
+
+\begin{enumerate}[noitemsep,topsep=0pt,leftmargin=*]
+  \item \textbf{Attention Maps} The above attention figure shows that fine tuning destroys the reasoning chain by collapsing the final layer's attention to the first token in the prompt.
+  \item \textbf{Loss Curves} (Figure \ref{fig:ft_loss}) proves that the model overfits the training variable names early in training but cannot generalise.
+  \item \textbf{Hallucinations} confirm that the model memorises training entity names rather than learning the abstract transitivity rule.The model outputs names it saw in training instead of the correct logical answer.
+\end{enumerate}
+
+Conclusion: I fell the bottleneck is \textbf{model size, not language resource level}. A 25M parameter model does not have enough capacity to learn algebraic reasoning.
+
+\end{document}

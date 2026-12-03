@@ -1,0 +1,47 @@
+{
+  "stage_times_minutes": {},
+  "funnel": {
+    "Raw": {
+      "public": {
+        "docs": 31525490,
+        "chars": 2964700509,
+        "words": 597860859,
+        "bytes": 7505352741
+      },
+      "manual": {
+        "docs": 614156,
+        "chars": 672075357,
+        "words": 121654245,
+        "bytes": 1668063026
+      },
+      "total": {
+        "docs": 32139646,
+        "chars": 3636775866,
+        "words": 719515104,
+        "bytes": 9173415767
+      },
+      "manual_word_pct": 16.907809762948354
+    },
+    "D: Near-dedup within-shard": {
+      "public": {
+        "docs": 22515162,
+        "chars": 2670593665,
+        "words": 539175742,
+        "bytes": 6810375188
+      },
+      "manual": {
+        "docs": 490533,
+        "chars": 631609032,
+        "words": 116190780,
+        "bytes": 1591317727
+      },
+      "total": {
+        "docs": 23005695,
+        "chars": 3302202697,
+        "words": 655366522,
+        "bytes": 8401692915
+      },
+      "manual_word_pct": 17.729129593836653
+    }
+  }
+}

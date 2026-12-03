@@ -1,0 +1,61 @@
+{
+    "model": {
+        "vocab_size": 10000,
+        "d_model": 384,
+        "n_layers": 12,
+        "n_heads": 6,
+        "d_head": 64,
+        "d_ff": 1536,
+        "context_length": 512,
+        "activation": "gelu",
+        "normalization": "pre_norm",
+        "positional_encoding": "learned_absolute",
+        "tie_embeddings": true
+    },
+    "regularization": {
+        "attention_dropout": 0.05,
+        "residual_dropout": 0.05,
+        "embedding_dropout": 0.05
+    },
+    "optimizer": {
+        "name": "adamw",
+        "lr": 0.0003,
+        "weight_decay": 0.1,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "eps": 1e-08,
+        "grad_clip": 1.0
+    },
+    "scheduler": {
+        "type": "cosine_with_warmup",
+        "warmup_optimizer_steps": 152,
+        "total_optimizer_steps": 7630,
+        "min_lr": 3e-05
+    },
+    "training": {
+        "target_tokens": 500000000,
+        "micro_batch_size": 16,
+        "gradient_accumulation": 8,
+        "effective_batch_size": 128,
+        "precision": "fp16",
+        "eval_every": 2000,
+        "checkpoint_every": 2000,
+        "val_docs": 500,
+        "seed": 42,
+        "total_microsteps": 61036,
+        "warmup_microsteps": 6104
+    },
+    "paths": {
+        "checkpoint_dir": "/kaggle/working/nepali_v2_ckpt",
+        "train_dataset": "/kaggle/input/datasets/phanindramanoj/nepali-train-data/train.jsonl",
+        "val_dataset": "/kaggle/input/datasets/phanindramanoj/nepali-validation/val.jsonl/val.jsonl.gz.tmp",
+        "tokenizer_path": "/kaggle/input/datasets/phanindramanoj/neplai-tokeniser/BPE-10000/tokenizer_model.json"
+    },
+    "notes": {
+        "param_count": "25.31M",
+        "depth_choice": "L=12 over L=6 for stronger multi-hop reasoning (Phase 3). d=384,h=6 gives d_k=64 which is hardware-optimal.",
+        "weight_tying": "Embedding and lm_head share weights, saving 10000x384 = 3.84M params.",
+        "pre_norm": "Pre-LayerNorm chosen over Post-LayerNorm for stability in 12-layer deep stack.",
+        "positional_encoding": "Learned absolute PEs chosen for simplicity and stability. Constrains max_seq_len to 512."
+    }
+}

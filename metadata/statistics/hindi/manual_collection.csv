@@ -1,0 +1,6 @@
+source_id,source_name,manual_or_public,source_url,license,collection_method,collection_date,documents,characters,whitespace_words,bytes,status
+hi_wikipedia,Hindi Wikipedia,manual,https://dumps.wikimedia.org/hiwiki/latest/hiwiki-latest-pages-articles.xml.bz2,CC-BY-SA,xml_dump_parse,2026-08-16,245326,326931582,56611591,795165085,completed
+hi_wikibooks,Hindi Wikibooks,manual,https://dumps.wikimedia.org/hiwikibooks/latest/hiwikibooks-latest-pages-articles.xml.bz2,CC-BY-SA,xml_dump_parse,2026-08-16,2931,18388453,3326331,45988307,completed
+hi_wikiquote,Hindi Wikiquote,manual,https://dumps.wikimedia.org/hiwikiquote/latest/hiwikiquote-latest-pages-articles.xml.bz2,CC-BY-SA,xml_dump_parse,2026-08-16,1800,7155462,1340406,17593288,completed
+hi_wiktionary,Hindi Wiktionary,manual,https://dumps.wikimedia.org/hiwiktionary/latest/hiwiktionary-latest-pages-articles.xml.bz2,CC-BY-SA,xml_dump_parse,2026-08-16,197360,42198839,6964238,106944445,completed
+hi_wikisource,Hindi Wikisource,manual,https://dumps.wikimedia.org/hiwikisource/latest/hiwikisource-latest-pages-articles.xml.bz2,CC-BY-SA,xml_dump_parse,2026-08-16,174792,278267214,53521565,704060540,completed

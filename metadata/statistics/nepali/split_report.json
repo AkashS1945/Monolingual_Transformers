@@ -1,0 +1,162 @@
+{
+  "16news": {
+    "doc_type": "manual",
+    "docs_total": 14232,
+    "docs_train": 13948,
+    "docs_val": 142,
+    "docs_test": 142,
+    "words_train": 4354863,
+    "words_val": 48160,
+    "words_test": 40209
+  },
+  "wikibooks": {
+    "doc_type": "manual",
+    "docs_total": 223,
+    "docs_train": 219,
+    "docs_val": 2,
+    "docs_test": 2,
+    "words_train": 442220,
+    "words_val": 382,
+    "words_test": 317
+  },
+  "wikipedia": {
+    "doc_type": "manual",
+    "docs_total": 35713,
+    "docs_train": 34999,
+    "docs_val": 357,
+    "docs_test": 357,
+    "words_train": 7384652,
+    "words_val": 60779,
+    "words_test": 76941
+  },
+  "wiktionary": {
+    "doc_type": "manual",
+    "docs_total": 15453,
+    "docs_train": 15143,
+    "docs_val": 155,
+    "docs_test": 155,
+    "words_train": 1246576,
+    "words_val": 52157,
+    "words_test": 37198
+  },
+  "ekantipur_business": {
+    "doc_type": "manual",
+    "docs_total": 7017,
+    "docs_train": 6877,
+    "docs_val": 70,
+    "docs_test": 70,
+    "words_train": 1172353,
+    "words_val": 12126,
+    "words_test": 11990
+  },
+  "ekantipur_entertainment": {
+    "doc_type": "manual",
+    "docs_total": 1339,
+    "docs_train": 1313,
+    "docs_val": 13,
+    "docs_test": 13,
+    "words_train": 204830,
+    "words_val": 1670,
+    "words_test": 1753
+  },
+  "ekantipur_feature": {
+    "doc_type": "manual",
+    "docs_total": 329,
+    "docs_train": 323,
+    "docs_val": 3,
+    "docs_test": 3,
+    "words_train": 77029,
+    "words_val": 517,
+    "words_test": 623
+  },
+  "ekantipur_interview": {
+    "doc_type": "manual",
+    "docs_total": 407,
+    "docs_train": 399,
+    "docs_val": 4,
+    "docs_test": 4,
+    "words_train": 77423,
+    "words_val": 763,
+    "words_test": 803
+  },
+  "ekantipur_politics": {
+    "doc_type": "manual",
+    "docs_total": 4896,
+    "docs_train": 4798,
+    "docs_val": 49,
+    "docs_test": 49,
+    "words_train": 761076,
+    "words_val": 7055,
+    "words_test": 7793
+  },
+  "ekantipur_sports": {
+    "doc_type": "manual",
+    "docs_total": 7314,
+    "docs_train": 7168,
+    "docs_val": 73,
+    "docs_test": 73,
+    "words_train": 1101998,
+    "words_val": 10949,
+    "words_test": 11166
+  },
+  "ekantipur_technology": {
+    "doc_type": "manual",
+    "docs_total": 329,
+    "docs_train": 323,
+    "docs_val": 3,
+    "docs_test": 3,
+    "words_train": 57450,
+    "words_val": 515,
+    "words_test": 519
+  },
+  "ekantipur_world": {
+    "doc_type": "manual",
+    "docs_total": 2863,
+    "docs_train": 2805,
+    "docs_val": 29,
+    "docs_test": 29,
+    "words_train": 446156,
+    "words_val": 4728,
+    "words_test": 4818
+  },
+  "incremental_crawler_data": {
+    "doc_type": "manual",
+    "docs_total": 126302,
+    "docs_train": 123776,
+    "docs_val": 1263,
+    "docs_test": 1263,
+    "words_train": 52180182,
+    "words_val": 533427,
+    "words_test": 516063
+  },
+  "ia_books": {
+    "doc_type": "manual",
+    "docs_total": 9,
+    "docs_train": 9,
+    "docs_val": 0,
+    "docs_test": 0,
+    "words_train": 168188,
+    "words_val": 0,
+    "words_test": 0
+  },
+  "nepali_fineweb2": {
+    "doc_type": "public",
+    "docs_total": 360627,
+    "docs_train": 353415,
+    "docs_val": 3606,
+    "docs_test": 3606,
+    "words_train": 122456128,
+    "words_val": 1263242,
+    "words_test": 1177234
+  },
+  "nepali_indiccorp_v2": {
+    "doc_type": "public",
+    "docs_total": 14340216,
+    "docs_train": 14053412,
+    "docs_val": 143402,
+    "docs_test": 143402,
+    "words_train": 481974849,
+    "words_val": 4923561,
+    "words_test": 4909612
+  }
+}

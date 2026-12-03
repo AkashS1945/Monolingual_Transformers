@@ -1,0 +1,3 @@
+source_id,source_name,manual_or_public,license,collection_method,collection_date,dataset_url,dataset_config,split,documents,characters,whitespace_words,bytes,status
+nepali_indiccorp_v2,IndicCorp v2,public,AI4Bharat License,hf_stream,2026-08-16,https://huggingface.co/datasets/ai4bharat/IndicCorpV2,npi_Deva,train,14797886,3222533883,500000017,8624133443,completed
+nepali_fineweb2,FineWeb2,public,ODC-By 1.0,hf_stream,2026-08-16,https://huggingface.co/datasets/HuggingFaceFW/fineweb-2,npi_Deva,train,360734,807957846,125000292,2157028942,completed
